@@ -1,0 +1,16 @@
+# Environnement virtuel
+venv/
+.env
+
+# Fichiers Python/Django
+__pycache__/
+*.py[cod]
+*.log
+db.sqlite3
+
+# Fichiers générés
+/media/
+staticfiles/
+
+# VS Code
+.vscode/

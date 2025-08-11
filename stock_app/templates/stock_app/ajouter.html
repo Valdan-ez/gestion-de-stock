@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter un article</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            padding: 20px;
+        }
+        h2 {
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        form {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #a5d6a7;
+        }
+        a {
+            text-decoration: none;
+            color: #0056b3;
+            margin: 0 5px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        a:hover {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+        #message {
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<h2>Ajouter un article</h2>
+<form id="article-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+</form>
+<a href="{% url 'tableau_articles' %}">Retour</a>
+
+<script>
+    // Fonction pour récupérer le token CSRF
+    function getCsrfToken() {
+        const tokenElement = document.querySelector('#article-form input[name="csrfmiddlewaretoken"]');
+        if (!tokenElement) {
+            console.error('Token CSRF non trouvé');
+            alert('Erreur : Token CSRF non disponible');
+            return null;
+        }
+        return tokenElement.value;
+    }
+
+    // Gérer la soumission du formulaire
+    document.getElementById('article-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const csrftoken = getCsrfToken();
+        if (!csrftoken) return;
+
+        const formData = new FormData(this);
+        const data = {
+            nom: formData.get('nom'),
+            description: formData.get('description'),
+            quantite_disponible: parseInt(formData.get('quantite_disponible')) || 0,
+            quantite_seuil: parseInt(formData.get('quantite_seuil')) || 0
+        };
+
+        console.log('Envoi des données:', data);
+        fetch('/api/articles/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            alert('Article ajouté avec succès !');
+            window.location.href = '/articles/';
+        })
+        .catch(error => {
+            console.error('Erreur lors de l\'ajout:', error);
+            alert('Erreur : ' + error.message);
+        });
+    });
+</script>
+</body>
+</html>
